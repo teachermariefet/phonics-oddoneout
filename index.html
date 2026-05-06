@@ -8,7 +8,6 @@
     <style>
         body {
             font-family: 'Balsamiq Sans', cursive;
-            /* Background image updated to gamepage.jpg */
             background-image: url('gamepage.jpg');
             background-size: cover;
             background-position: center;
@@ -41,7 +40,7 @@
         .box {
             width: 200px;
             height: 200px;
-            background-color: rgba(255, 255, 255, 0.9); /* Slight transparency to show background */
+            background-color: rgba(255, 255, 255, 0.9);
             border: 8px solid #ffcc00;
             border-radius: 40px;
             display: flex;
@@ -75,11 +74,11 @@
         }
 
         .odd-one {
-            color: #e74c3c !important; /* Bold Red for Odd One */
+            color: #e74c3c !important;
         }
 
         .normal-word {
-            color: #2ecc71; /* Green for Matches */
+            color: #2ecc71;
         }
 
         .controls {
@@ -148,10 +147,14 @@
             { name: "Short -u-", words: ["jump", "run"] }
         ];
 
+        // Global audio objects for each box
+        let currentAudio = [null, null, null];
         let currentWords = [];
 
         function initRound() {
-            window.speechSynthesis.cancel();
+            // Stop any playing audio
+            currentAudio.forEach(audio => { if(audio) audio.pause(); });
+
             for (let i = 0; i < 3; i++) {
                 document.getElementById(`word-${i}`).style.display = 'none';
                 document.getElementById(`num-${i}`).style.display = 'block';
@@ -173,6 +176,10 @@
             currentWords.forEach((item, index) => {
                 const el = document.getElementById(`word-${index}`);
                 el.innerText = item.word;
+                
+                // Set up the specific audio file for this word
+                currentAudio[index] = new Audio(`${item.word}.mp3`);
+                
                 if (item.isOdd) {
                     el.classList.add('odd-one');
                 } else {
@@ -182,16 +189,18 @@
         }
 
         function speakWord(index) {
-            window.speechSynthesis.cancel();
+            // Stop all current audio so sounds don't overlap
+            currentAudio.forEach(audio => {
+                if (audio) {
+                    audio.pause();
+                    audio.currentTime = 0;
+                }
+            });
 
-            const utterance = new SpeechSynthesisUtterance(currentWords[index].word);
-            
-            // Speech rate at 0.75 (25% slower than default 1.0)
-            utterance.rate = 0.75; 
-            utterance.pitch = 1.1; 
-            utterance.lang = 'en-US';
-            
-            window.speechSynthesis.speak(utterance);
+            // Play the audio for the clicked box
+            if (currentAudio[index]) {
+                currentAudio[index].play();
+            }
         }
 
         function revealWords() {
